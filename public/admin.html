@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration des agents</title>
+<style>body{font-family:system-ui;margin:0;padding:16px;max-width:640px;margin:auto}input,button{padding:10px;margin:3px 0;font-size:16px;border-radius:8px;border:1px solid #ccc}button{background:#0b6e4f;color:#fff;border:0}.a{border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}#n{background:#fff8d6;padding:10px;border-radius:8px;display:none}</style></head>
+<body><h2>Agents à distance</h2><p><a href="/">Ouvrir l’application</a></p>
+<input id="nm" placeholder="Nom complet"> <input id="id" placeholder="Identifiant"> <input id="st" placeholder="Site (facultatif)"> <button onclick="add()">Créer l’agent</button>
+<div id="n"></div><div id="l"></div>
+<script>
+const J=(u,m='GET',b)=>fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)}).then(r=>r.json());
+const show=t=>{n.style.display='block';n.innerHTML=t};
+async function load(){const a=await J('/api/agents');l.innerHTML=a.map(x=>`<div class="a"><b>${x.name}</b> (${x.id}) ${x.site||''} · ${x.active?'actif':'désactivé'}<br>
+<button onclick="tg('${x.id}',${!x.active})">${x.active?'Désactiver':'Activer'}</button> <button onclick="rs('${x.id}')">Nouvelle clé</button> <button style="background:#b00020" onclick="del('${x.id}')">Supprimer</button></div>`).join('')}
+async function add(){const d=await J('/api/agents','POST',{name:nm.value,id:id.value.trim(),site:st.value});show(d.code?`Identifiant <b>${d.id}</b> · Clé d’accès : <b>${d.code}</b><br><small>Notez-la, elle ne sera plus affichée.</small>`:d.error);load()}
+async function tg(i,v){await J('/api/agents/'+i,'PATCH',{active:v});load()}
+async function rs(i){const d=await J('/api/agents/'+i,'PATCH',{resetCode:true});show(`Nouvelle clé de <b>${i}</b> : <b>${d.code}</b>`)}
+async function del(i){if(confirm('Supprimer '+i+' ?')){await J('/api/agents/'+i,'DELETE');load()}}
+load()</script></body></html>

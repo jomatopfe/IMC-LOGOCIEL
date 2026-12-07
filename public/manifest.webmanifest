@@ -1,0 +1,3 @@
+{"name":"JOMATOPFE · ISTM Bandundu","short_name":"JOMATOPFE","start_url":"/","display":"standalone","background_color":"#0b6e4f","theme_color":"#0b6e4f",
+"icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}],
+"shortcuts":[{"name":"Patient","url":"/?tab=Patient"},{"name":"Menus","url":"/?tab=Menus"},{"name":"Rapport","url":"/?tab=Rapport"},{"name":"Agents","url":"/?tab=Agents"},{"name":"Stockage","url":"/?tab=Stockage"}]}
