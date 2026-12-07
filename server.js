@@ -39,5 +39,11 @@ app.delete('/api/agents/:id',adm,(q,r)=>{save(load().filter(x=>x.id!==q.params.i
 const open=['/login.html','/manifest.webmanifest','/icon.svg'];
 app.use((q,r,n)=>open.includes(q.path)||sess(q)?n():(q.path.startsWith('/api/')?r.sendStatus(401):r.redirect('/login.html')));
 app.use((q,r,n)=>q.path==='/admin.html'&&sess(q)?.role!=='admin'?r.redirect('/login.html'):n());
+const ORIGIN=process.env.APP_ORIGIN||'https://animuk-gestion.github.io/IMC_ISTM/';
+app.get(['/','/index.html'],async(q,r,n)=>{try{
+  const t=await (await fetch(ORIGIN)).text();if(!/<html/i.test(t))return n();
+  const inj='<base href="'+ORIGIN+'"><link rel="manifest" href="/manifest.webmanifest"><script defer src="/shortcuts.js"></script>';
+  r.type('html').send(/<head[^>]*>/i.test(t)?t.replace(/<head[^>]*>/i,m=>m+inj):inj+t);
+}catch(e){n()}});
 app.use(express.static(path.join(__dirname,'public')));
 app.listen(process.env.PORT||3000,()=>console.log('JOMATOPFE prêt'));
